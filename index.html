@@ -9,12 +9,12 @@
     body { font-family: sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; display: flex; justify-content: center; }
     .card { background: #1e293b; border-radius: 14px; padding: 20px; width: 100%; max-width: 420px; }
     h2 { margin-top: 0; text-align: center; color: #38bdf8; }
-    label { display: block; margin-top: 10px; font-size: 14px; color: #cbd5e1; }
+    label { display: block; margin-top: 12px; font-size: 14px; color: #cbd5e1; }
     input, select, button { width: 100%; padding: 12px; margin-top: 6px; border-radius: 8px; border: 1px solid #334155; font-size: 16px; box-sizing: border-box; }
     input, select { background: #0f172a; color: #fff; }
     button { background: #0284c7; color: #fff; font-weight: bold; border: none; cursor: pointer; margin-top: 14px; }
     .hidden { display: none; }
-    .camera-box { position: relative; width: 100%; margin-top: 14px; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; }
+    .camera-box { position: relative; width: 100%; margin-top: 16px; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; }
     video { width: 100%; height: 100%; object-fit: cover; }
     .scan-frame { position: absolute; width: 68%; height: 68%; border: 3px solid #38bdf8; border-radius: 16px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45); pointer-events: none; }
     .status { margin-top: 14px; padding: 12px; border-radius: 8px; text-align: center; font-weight: bold; word-break: break-word; }
@@ -42,19 +42,16 @@
         <button class="lock-btn" onclick="lockScanner()">ล็อกหน้าจอ</button>
       </div>
       <h2>ส่อง QR เช็คชื่อ</h2>
-      <div style="display: flex; gap: 8px;">
-        <div style="flex: 1;">
-          <label>วันที่ซ้อม</label>
-          <input type="date" id="practiceDate">
-        </div>
-        <div style="flex: 1;">
-          <label>กิจกรรม</label>
-          <select id="activityType">
-            <option value="เข้าซ้อม">เข้าซ้อม</option>
-            <option value="เข้าร่วมงาน">เข้าร่วมงาน</option>
-          </select>
-        </div>
-      </div>
+
+      <label>วันที่ซ้อม</label>
+      <input type="date" id="practiceDate">
+
+      <label>กิจกรรม</label>
+      <select id="activityType">
+        <option value="เข้าซ้อม">เข้าซ้อม</option>
+        <option value="ออกงาน">ออกงาน</option>
+      </select>
+
       <div class="camera-box">
         <video id="video" playsinline autoplay muted></video>
         <div class="scan-frame"></div>
@@ -81,13 +78,17 @@
       }
     };
 
-    async function postApi(payload) {
-      const res = await fetch(API_URL, {
+    function postApiJsonpOrFetch(payload) {
+      return fetch(API_URL, {
         method: 'POST',
+        mode: 'cors',
+        redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
+      }).then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
       });
-      return res.json();
     }
 
     async function unlockScanner() {
@@ -99,7 +100,7 @@
 
       btn.disabled = true;
       try {
-        const out = await postApi({ action: 'verifyPin', pin });
+        const out = await postApiJsonpOrFetch({ action: 'verifyPin', pin });
         btn.disabled = false;
         if (out.ok) {
           activePin = pin;
@@ -113,7 +114,7 @@
         }
       } catch (err) {
         btn.disabled = false;
-        statusEl.innerText = 'เชื่อมต่อหลังบ้านไม่สำเร็จ: ' + err.message;
+        statusEl.innerText = 'เชื่อมต่อหลังบ้านไม่สำเร็จ (' + err.message + ')';
         statusEl.className = 'status err';
       }
     }
@@ -174,7 +175,7 @@
           isProcessing = true;
           playBeep();
           showStatus('กำลังบันทึกข้อมูล...', true);
-          postApi({
+          postApiJsonpOrFetch({
             action: 'record',
             pin: activePin,
             qrText: code.data,
