@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>สแกนเช็คชื่อวงโยธวาทิต</title>
+  <title>สแกนเช็คชื่อ NCW MarchingBand</title>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <style>
     body { font-family: sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; display: flex; justify-content: center; }
@@ -28,8 +28,8 @@
   <div class="card">
     <div id="pinSection">
       <h2>ยืนยันสิทธิ์ผู้สแกน</h2>
-      <label>ชื่อผู้สแกน (หัวหน้าวง / สตาฟ)</label>
-      <input type="text" id="scannerName" placeholder="เช่น หัวหน้าวง">
+      <label>ชื่อผู้สแกน (ครู/หัวหน้าวง)</label>
+      <input type="text" id="scannerName" placeholder="เช่น ครู/หัวหน้าวง">
       <label>รหัส PIN</label>
       <input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="กรอกรหัส PIN">
       <button id="unlockBtn" onclick="unlockScanner()">ปลดล็อกเปิดกล้อง</button>
@@ -39,9 +39,9 @@
     <div id="scanSection" class="hidden">
       <div class="top-bar">
         <span>ผู้สแกน: <strong id="displayScanner"></strong></span>
-        <button class="lock-btn" onclick="lockScanner()">ล็อกหน้าจอ</button>
+        <button class="lock-btn" onclick="lockScanner()">ออกจากระบบ</button>
       </div>
-      <h2>ส่อง QR เช็คชื่อ</h2>
+      <h2>สแกนเช็คชื่อ NCW MarchingBand</h2>
 
       <label>วันที่ซ้อม</label>
       <input type="date" id="practiceDate">
@@ -74,7 +74,7 @@
       const savedName = sessionStorage.getItem('band_scanner');
       if (savedPin) {
         activePin = savedPin;
-        showScannerUI(savedName || 'หัวหน้าวง');
+        showScannerUI(savedName || 'ครู/หัวหน้าวง');
       }
     };
 
@@ -93,7 +93,7 @@
 
     async function unlockScanner() {
       const pin = document.getElementById('pinInput').value.trim();
-      const name = document.getElementById('scannerName').value.trim() || 'หัวหน้าวง';
+      const name = document.getElementById('scannerName').value.trim() || 'ครู/หัวหน้าวง';
       const statusEl = document.getElementById('pinStatus');
       const btn = document.getElementById('unlockBtn');
       if (!pin) return;
